@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. The format 
 ## [2.0.4] - 2026-12-14
 
 - Renamed Raet Beaufort to Youforce
+- Updated Logo and Icon to Youforce
 - Added README remark for issue [#9](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity/issues/9): user not found returns a generic 400 error
 
 ## [2.0.3] - 2026-08-03
