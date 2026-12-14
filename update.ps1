@@ -1,12 +1,12 @@
 #################################################
-# HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity-Update
+# HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity-Update
 # PowerShell V2
 #################################################
 
 # Enable TLS1.2
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
-# Used to connect to RAET IAM API endpoints
+# Used to connect to Youforce IAM API endpoints
 $Script:AuthenticationUrl = "https://connect.visma.com/connect/token"
 $Script:BaseUrl = "https://api.youforce.com"
 
@@ -37,7 +37,7 @@ function Resolve-HTTPError {
     }
 }
 
-function New-RaetSession {
+function New-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -147,16 +147,16 @@ try {
 
         $accessTokenValid = Confirm-AccessTokenIsValid
         if ($true -ne $accessTokenValid) {
-            $splatRaetSession = @{
+            $splatYouforceSession = @{
                 ClientId     = $actionContext.Configuration.clientId
                 ClientSecret = $actionContext.Configuration.clientSecret
                 TenantId     = $actionContext.Configuration.tenantId
             }
-            New-RaetSession @splatRaetSession
+            New-YouforceSession @splatYouforceSession
         }
 
 
-        Write-Information "Verifying if a Raet Beaufort user account for [$($personContext.Person.DisplayName)] exists"
+        Write-Information "Verifying if a Youforce user account for [$($personContext.Person.DisplayName)] exists"
 
         $splatWebRequest = @{
             Uri             = "$($Script:BaseUrl)/iam/v1.0/users(employeeId=$($actionContext.References.Account))"
@@ -179,7 +179,7 @@ try {
                 }
             if ($propertiesChanged) {
                 $action = 'UpdateAccount'
-                $dryRunMessage = "Would update RAET user with employeeId '$($actionContext.References.Account)'. Current identity: $($correlatedAccount.identityId). New identity: $($account.identity)"
+                $dryRunMessage = "Would update Youforce user with employeeId '$($actionContext.References.Account)'. Current identity: $($correlatedAccount.identityId). New identity: $($account.identity)"
             }
             else {
                 $action = 'NoChanges'
@@ -188,7 +188,7 @@ try {
         }
         else {
             $action = 'NotFound'
-            $dryRunMessage = "Raet Beaufort employee account for: [$($personContext.Person.DisplayName)] not found. Possibly deleted."
+            $dryRunMessage = "Youforce employee account for: [$($personContext.Person.DisplayName)] not found. Possibly deleted."
         }
 
         # Add a message and the result of each of the validations showing what will happen during enforcement
@@ -200,7 +200,7 @@ try {
         if (-not($actionContext.DryRun -eq $true)) {
             switch ($action) {
                 'UpdateAccount' {
-                    Write-Information "Updating RAET user with employeeId '$($account.externalID)'. Current identity: $($correlatedAccount.identityId). New identity: $($account.identity)"
+                    Write-Information "Updating Youforce user with employeeId '$($account.externalID)'. Current identity: $($correlatedAccount.identityId). New identity: $($account.identity)"
 
                     # Some what confusing that the GET gives back a 'id' (aRef) and you have to PATCH the UPN on 'id' a well. This needs to be hardcoded
                     $updateAccount = [PSCustomObject]@{
@@ -229,7 +229,7 @@ try {
                 }
 
                 'NoChanges' {
-                    Write-Information "No changes to Raet Beaufort user account with accountReference: [$($actionContext.References.Account)]"
+                    Write-Information "No changes to Youforce user account with accountReference: [$($actionContext.References.Account)]"
 
                     $outputContext.Success = $true
 
@@ -244,7 +244,7 @@ try {
                 'NotFound' {
                     $outputContext.Success = $false
                     $outputContext.AuditLogs.Add([PSCustomObject]@{
-                            Message = "Raet Beaufort user account [$($actionContext.References.Account)] for: [$($personContext.Person.DisplayName)] could not be found, possibly indicating that it could be deleted, or the account is not correlated"
+                            Message = "Youforce user account [$($actionContext.References.Account)] for: [$($personContext.Person.DisplayName)] could not be found, possibly indicating that it could be deleted, or the account is not correlated"
                             IsError = $true
                         })
                     break
@@ -279,7 +279,7 @@ catch {
     Write-Information "Error at Line '$($ex.InvocationInfo.ScriptLineNumber)': $($ex.InvocationInfo.Line). Error: $($verboseErrorMessage)"
     
     $outputContext.AuditLogs.Add([PSCustomObject]@{
-            Message = "Could not update Raet Beaufort user account. Error Message: $($auditErrorMessage)"
+            Message = "Could not update Youforce user account. Error Message: $($auditErrorMessage)"
             IsError = $true
         })
 }

@@ -1,16 +1,16 @@
 
-# HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity
+# HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity
 
 > [!IMPORTANT]
 > This repository contains the connector and configuration code only. The implementer is responsible to acquire the connection details such as username, password, certificate, etc. You might even need to sign a contract or agreement with the supplier before implementing this connector. Please contact the client's application manager to coordinate the connector requirements.
 
 <p align="center">
-  <img src="https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity/blob/main/Logo.png?raw=true">
+  <img src="https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity/blob/main/Logo.png?raw=true">
 </p>
 
 ## Table of contents
 
-- [HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity](#helloid-conn-prov-target-raet-beaufort-iam-api-identity)
+- [HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity](#helloid-conn-prov-target-youforce-iam-api-identity)
   - [Table of contents](#table-of-contents)
   - [Introduction](#introduction)
   - [Supported features](#supported-features)
@@ -23,6 +23,7 @@
     - [Account Reference](#account-reference)
   - [Remarks](#remarks)
     - [Supported identity field](#supported-identity-field)
+    - [User not found returns a generic error](#user-not-found-returns-a-generic-error)
     - [Identity clearing (14-02-2024)](#identity-clearing-14-02-2024)
     - [Portal visibility (08-12-2022)](#portal-visibility-08-12-2022)
   - [Development resources](#development-resources)
@@ -33,7 +34,7 @@
 
 ## Introduction
 
-_HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity_ is a _target_ connector. Raet Beaufort provides REST APIs that allow you to interact with user identity data. This connector correlates existing users and writes the identity value back to Raet Beaufort for use with single sign-on.
+_HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity_ is a _target_ connector. Youforce provides REST APIs that allow you to interact with user identity data. This connector correlates existing users and writes the identity value back to Youforce for use with single sign-on.
 
 ## Supported features
 
@@ -55,7 +56,7 @@ The following features are available:
 URL of the icon used for the HelloID Provisioning target system.
 
 ```text
-https://raw.githubusercontent.com/Tools4everBV/HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity/refs/heads/main/Icon.png
+https://raw.githubusercontent.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity/refs/heads/main/Icon.png
 ```
 
 ### Requirements
@@ -72,12 +73,12 @@ The following settings are used to connect to the API.
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | --------- |
 | Client ID                | The client ID for the IAM API, created when registering the application in the Visma Developer portal.                        | Yes       |
 | Client Secret            | The client secret for the IAM API, created when registering the application in the Visma Developer portal.                    | Yes       |
-| Tenant ID                | The tenant ID for the Raet tenant. It is available in the Visma Developer portal after the invitation code has been accepted. | No        |
-| Only update on correlate | When enabled, the Raet Beaufort user is updated only when the account is correlated.                                          | No        |
+| Tenant ID                | The tenant ID for the Youforce tenant. It is available in the Visma Developer portal after the invitation code has been accepted. | No        |
+| Only update on correlate | When enabled, the Youforce user is updated only when the account is correlated.                                          | No        |
 
 ### Correlation configuration
 
-The correlation configuration specifies which properties are used to match an existing account in Raet Beaufort to a person in HelloID.
+The correlation configuration specifies which properties are used to match an existing account in Youforce to a person in HelloID.
 
 | Setting                   | Value                             |
 | ------------------------- | --------------------------------- |
@@ -100,7 +101,13 @@ The account reference is populated with the correlated user's `employeeId`.
 
 ### Supported identity field
 
-Only the `identity` field can be updated. When the value in Raet Beaufort already matches the value in HelloID, the update is skipped.
+Only the `identity` field can be updated. When the value in Youforce already matches the value in HelloID, the update is skipped.
+
+### User not found returns a generic error
+
+When no user exists in Youforce for the given `employeeId`, the API does not return a `404 Not Found`. It returns a `400 Bad Request` without details. The connector therefore cannot tell whether the user was not found or whether something else went wrong, so the audit log shows the generic API error instead of a "user not found" message.
+
+To prevent this, use the Youforce account indicator (Yes/No) that the Youforce source delivers per person. Add a filter on this indicator to the business rule for this target system, so that only persons with a Youforce account (Yes) get an account. Correlation then only runs for users that exist in Youforce, so the "user not found" situation should no longer occur.
 
 ### Identity clearing (14-02-2024)
 

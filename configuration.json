@@ -39,7 +39,7 @@
     "templateOptions": {
       "label": "Only update on correlate",
       "required": false,
-      "description": "When toggled, the Raet Beaufort user will only be updated when the account is correlated"
+      "description": "When toggled, the Youforce user will only be updated when the account is correlated"
     }
   }
 ]
