@@ -1,12 +1,12 @@
 #################################################
-# HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity-Create
+# HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity-Create
 # PowerShell V2
 #################################################
 
 # Enable TLS1.2
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
-# Used to connect to RAET IAM API endpoints
+# Used to connect to Youforce IAM API endpoints
 $Script:AuthenticationUri = "https://connect.visma.com/connect/token"
 $Script:BaseUri = "https://api.youforce.com"
 
@@ -37,7 +37,7 @@ function Resolve-HTTPError {
     }
 }
 
-function New-RaetSession {
+function New-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -160,15 +160,15 @@ try {
 
     $accessTokenValid = Confirm-AccessTokenIsValid
     if ($true -ne $accessTokenValid) {
-        $splatRaetSession = @{
+        $splatYouforceSession = @{
             ClientId     = $actionContext.Configuration.clientId
             ClientSecret = $actionContext.Configuration.clientSecret
             TenantId     = $actionContext.Configuration.tenantId
         }
-        New-RaetSession @splatRaetSession
+        New-YouforceSession @splatYouforceSession
     }
 
-    Write-Information "Querying Raet Beaufort user with $($correlationField) '$($correlationValue)'"
+    Write-Information "Querying Youforce user with $($correlationField) '$($correlationValue)'"
 
     $splatWebRequest = @{
         Uri             = "$($Script:BaseUri)/iam/v1.0/users($($correlationField)=$($correlationValue))"
@@ -180,7 +180,7 @@ try {
     $correlatedAccount = Invoke-RestMethod @splatWebRequest -Verbose:$false
 
     if ($null -eq $correlatedAccount.id) {
-        throw "No user found in Raet Beaufort with $($correlationField) '$($correlationValue)'"
+        throw "No user found in Youforce with $($correlationField) '$($correlationValue)'"
     }
     else {
         $action = 'CorrelateAccount'
@@ -189,14 +189,14 @@ try {
 
     # Add a message and the result of each of the validations showing what will happen during enforcement
     if ($actionContext.DryRun -eq $true) {
-        Write-Information "[DryRun] $action Raet Beaufort user account for: [$($personContext.Person.DisplayName)], will be executed during enforcement" -Verbose
+        Write-Information "[DryRun] $action Youforce user account for: [$($personContext.Person.DisplayName)], will be executed during enforcement" -Verbose
     }
 
     # Process
     if (-not($actionContext.DryRun -eq $true)) {
         switch ($action) {
             'CorrelateAccount' {
-                Write-Information 'Correlating Raet Beaufort employee account'
+                Write-Information 'Correlating Youforce employee account'
 
                 $outputContext.Data = $correlatedAccount
                 $outputContext.AccountCorrelated = $true
@@ -235,7 +235,7 @@ catch {
     Write-Information "Error at Line '$($ex.InvocationInfo.ScriptLineNumber)': $($ex.InvocationInfo.Line). Error: $($verboseErrorMessage)"
 
     $outputContext.AuditLogs.Add([PSCustomObject]@{
-            Message = "Error updating Raet Beaufort employee with $($correlationProperty) '$($correlationValue)'. Error Message: $($auditErrorMessage)"
+            Message = "Error updating Youforce employee with $($correlationProperty) '$($correlationValue)'. Error Message: $($auditErrorMessage)"
             IsError = $true
         })
 }

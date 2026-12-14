@@ -2,9 +2,14 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.4] - 2026-12-14
+
+- Renamed Raet Beaufort to Youforce
+- Added README remark for issue [#9](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity/issues/9): user not found returns a generic 400 error
+
 ## [2.0.3] - 2026-08-03
 
-- Fixed issue [#6](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Raet-Beaufort-IAM-API-Identity/issues/6)
+- Fixed issue [#6](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity/issues/6)
 - Update README
 - Removed debug toggle
 - Update Write-Verbose to Write-Information
